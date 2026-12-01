@@ -166,7 +166,10 @@ def get_chat_reply(messages):
                 "parts": [{"text": content}]
             })
 
-    payload = {"contents": contents}
+    payload = {
+            "contents": contents,
+            "tools": [{"google_search": {}}]
+    }
 
     if system_text:
         payload["systemInstruction"] = {
