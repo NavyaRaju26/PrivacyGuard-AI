@@ -154,8 +154,55 @@ def mask_chat_message(text):
     return protected, detected
 
 
+
 def get_chat_reply(messages):
-    """Send sanitized conversation context to local Ollama."""
+    """Use Gemini on Streamlit Cloud and Ollama on the local laptop."""
+
+    # Public website: use Gemini API
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+    except (KeyError, FileNotFoundError):
+        api_key = None
+
+    if api_key:
+        contents = []
+        system_text = []
+
+        for msg in messages:
+            role = msg["role"]
+            content = msg["content"]
+
+            if role == "system":
+                system_text.append(content)
+            else:
+                contents.append({
+                    "role": "model" if role == "assistant" else "user",
+                    "parts": [{"text": content}]
+                })
+
+        payload = {"contents": contents}
+
+        if system_text:
+            payload["systemInstruction"] = {
+                "parts": [{"text": "\n".join(system_text)}]
+            }
+
+        response = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json"
+            },
+            json=payload,
+            timeout=120
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+
+    # Local laptop: use Ollama
     response = requests.post(
         OLLAMA_URL,
         json={
@@ -165,8 +212,10 @@ def get_chat_reply(messages):
         },
         timeout=180,
     )
+
     response.raise_for_status()
     return response.json()["message"]["content"]
+
 
 
 st.set_page_config(
