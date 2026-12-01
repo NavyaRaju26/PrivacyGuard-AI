@@ -168,7 +168,11 @@ def get_chat_reply(messages):
 
     payload = {
             "contents": contents,
-            "tools": [{"google_search": {}}]
+            "tools": [
+                {
+                    "google_search": {}
+                }
+            ]
     }
 
     if system_text:
