@@ -425,10 +425,9 @@ with st.sidebar:
     st.markdown("🛡️ **Privacy Scanner** — inspect and mask a prompt")
     st.markdown("📊 **Dashboard** — view this session's scan metrics")
     st.divider()
-    st.markdown("**Local AI setup**")
-    st.code(OLLAMA_MODEL, language=None)
-    st.caption("Make sure Ollama is running locally. Scan results are kept in this Streamlit session.")
-
+    st.markdown("**AI setup**")
+    st.caption("Powered by Gemini API")
+    
 if "history" not in st.session_state:
     st.session_state.history = []
 
