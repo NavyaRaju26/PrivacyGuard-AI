@@ -173,68 +173,53 @@ def mask_chat_message(text):
 
 
 
-def get_chat_reply(messages):
-    """Use Gemini on Streamlit Cloud and Ollama on the local laptop."""
 
-    # Public website: use Gemini API
+def get_chat_reply(messages):
+    """Generate AI replies using Gemini API only."""
+
     try:
         api_key = st.secrets["GEMINI_API_KEY"]
-    except (KeyError, FileNotFoundError):
-        api_key = None
-
-    if api_key:
-        contents = []
-        system_text = []
-
-        for msg in messages:
-            role = msg["role"]
-            content = msg["content"]
-
-            if role == "system":
-                system_text.append(content)
-            else:
-                contents.append({
-                    "role": "model" if role == "assistant" else "user",
-                    "parts": [{"text": content}]
-                })
-
-        payload = {"contents": contents}
-
-        if system_text:
-            payload["systemInstruction"] = {
-                "parts": [{"text": "\n".join(system_text)}]
-            }
-
-        response = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-            headers={
-                "x-goog-api-key": api_key,
-                "Content-Type": "application/json"
-            },
-            json=payload,
-            timeout=120
+    except Exception:
+        raise RuntimeError(
+            "Gemini API key is missing. Check Streamlit Secrets."
         )
 
-        response.raise_for_status()
-        data = response.json()
+    contents = []
+    system_text = []
 
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+    for msg in messages:
+        role = msg["role"]
+        content = msg["content"]
 
-    # Local laptop: use Ollama
+        if role == "system":
+            system_text.append(content)
+        else:
+            contents.append({
+                "role": "model" if role == "assistant" else "user",
+                "parts": [{"text": content}]
+            })
+
+    payload = {"contents": contents}
+
+    if system_text:
+        payload["systemInstruction"] = {
+            "parts": [{"text": "\n".join(system_text)}]
+        }
+
     response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": OLLAMA_MODEL,
-            "messages": messages,
-            "stream": False,
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        headers={
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json"
         },
-        timeout=180,
+        json=payload,
+        timeout=120
     )
 
     response.raise_for_status()
-    return response.json()["message"]["content"]
+    data = response.json()
 
-
+    return data["candidates"][0]["content"]["parts"][0]["text"]
 
 st.set_page_config(
     page_title="PrivacyGuard AI",
