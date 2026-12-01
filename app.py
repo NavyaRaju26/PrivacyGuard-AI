@@ -149,8 +149,6 @@ def mask_chat_message(text):
 
     return protected, detected
 
-
-
 def get_chat_reply(messages):
     """Use Gemini on Streamlit Cloud and Ollama on the local laptop."""
 
