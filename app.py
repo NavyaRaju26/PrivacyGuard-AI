@@ -779,8 +779,12 @@ with scanner_tab:
                 result["ai_response"] = None
 
             except Exception as exc:
-    result["ai_error"] = f"Gemini request failed: {exc}"
-    result["ai_response"] = None
+                result["ai_error"] = f"Gemini request failed: {exc}"
+                result["ai_response"] = None
+
+        
+
+            
 
         if result["ai_response"]:
             st.subheader("💬 AI Response")
