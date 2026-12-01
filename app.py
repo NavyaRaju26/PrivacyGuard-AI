@@ -778,11 +778,9 @@ with scanner_tab:
                 )
                 result["ai_response"] = None
 
-            except Exception:
-                result["ai_error"] = (
-                    "AI request failed. Check Ollama and try again."
-                )
-                result["ai_response"] = None
+            except Exception as exc:
+    result["ai_error"] = f"Gemini request failed: {exc}"
+    result["ai_response"] = None
 
         if result["ai_response"]:
             st.subheader("💬 AI Response")
