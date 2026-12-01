@@ -721,60 +721,51 @@ with scanner_tab:
             "Risk levels are illustrative, not a validated security score."
         )
 
+        
         if st.button("🤖 Get AI Response", key="get_ai", type="primary"):
             try:
-                with st.spinner("Getting local AI response..."):
+                api_key = st.secrets["GEMINI_API_KEY"]
+
+                with st.spinner("Getting Gemini AI response..."):
+                    prompt = (
+                        "You are a helpful general-purpose AI assistant. "
+                        "Answer the user's exact request directly. "
+                        "Answer questions about education, coding, science, "
+                        "cybersecurity, writing, translation, and general knowledge. "
+                        "Keep masked values such as [PERSON], [EMAIL], [PHONE], "
+                        "[ADDRESS], [AADHAAR], [CARD_NUMBER], [PASSWORD], "
+                        "and [USERNAME] unchanged. "
+                        "Never try to recover hidden personal information. "
+                        "Be clear, relevant, and concise.\n\n"
+                        "User request:\n" + result["protected_text"]
+                    )
+
                     response = requests.post(
-                        OLLAMA_URL,
-                        json={
-                            "model": OLLAMA_MODEL,
-                            "messages": [
-                                {
-                                    "role": "system",
-                                    "content": (
-                                        "You are a helpful general-purpose AI assistant. "
-                                            "Your job is to answer the user's exact request, not a different request. "
-                                            "First identify what the user is asking, then complete that task directly. "
-                                            "Do not assume the user wants a resume, LinkedIn profile, or privacy advice "
-                                            "unless they explicitly ask for it. "
-                                            "Answer normal questions about education, coding, science, cybersecurity, "
-                                            "writing, translation, and general knowledge. "
-                                            "If the user asks to create a resume or LinkedIn profile, help create a "
-                                            "draft using the available information. "
-                                            "Keep masked values such as [PERSON], [EMAIL], [PHONE], [ADDRESS], "
-                                            "[AADHAAR], [CARD_NUMBER], [PASSWORD], and [USERNAME] unchanged. "
-                                            "Never try to recover hidden personal information. "
-                                            "Do not give unnecessary warnings or lectures. "
-                                            "Be clear, relevant, and concise."
-                                        ),
-                                         
-                                },
-                                {
-                                    "role": "user",
-                                    "content": result["protected_text"],
-                                },
-                            ],
-                            "stream": False,
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                        headers={
+                            "x-goog-api-key": api_key,
+                            "Content-Type": "application/json"
                         },
-                        timeout=180,
+                        json={
+                            "contents": [{
+                                "role": "user",
+                                "parts": [{"text": prompt}]
+                            }]
+                        },
+                        timeout=120
                     )
 
                     response.raise_for_status()
-                    result["ai_response"] = response.json()[
-                        "message"
-                    ]["content"]
-                    result["ai_error"] = None
+                    data = response.json()
 
-            except requests.exceptions.ConnectionError:
-                result["ai_error"] = (
-                    "Cannot connect to Ollama. Check that Ollama "
-                    "is running on this computer."
-                )
-                result["ai_response"] = None
+                    result["ai_response"] = (
+                        data["candidates"][0]["content"]["parts"][0]["text"]
+                    )
+                    result["ai_error"] = None
 
             except requests.exceptions.Timeout:
                 result["ai_error"] = (
-                    "The AI response took too long. Please try again."
+                    "Gemini response took too long. Please try again."
                 )
                 result["ai_response"] = None
 
@@ -782,9 +773,9 @@ with scanner_tab:
                 result["ai_error"] = f"Gemini request failed: {exc}"
                 result["ai_response"] = None
 
-        
-
-            
+            except Exception as exc:
+                result["ai_error"] = f"Gemini request failed: {exc}"
+                result["ai_response"] = None
 
         if result["ai_response"]:
             st.subheader("💬 AI Response")
