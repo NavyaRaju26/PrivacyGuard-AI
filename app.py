@@ -713,56 +713,28 @@ with scanner_tab:
             "Risk levels are illustrative, not a validated security score."
         )
 
+        
         if st.button("🤖 Get AI Response", key="get_ai", type="primary"):
             try:
-                with st.spinner("Getting local AI response..."):
-                    response = requests.post(
-                        OLLAMA_URL,
-                        json={
-                            "model": OLLAMA_MODEL,
-                            "messages": [
-                                {
-                                    "role": "system",
-                                    "content": (
-                                        "You are a helpful general-purpose AI assistant. "
-                                            "Your job is to answer the user's exact request, not a different request. "
-                                            "First identify what the user is asking, then complete that task directly. "
-                                            "Do not assume the user wants a resume, LinkedIn profile, or privacy advice "
-                                            "unless they explicitly ask for it. "
-                                            "Answer normal questions about education, coding, science, cybersecurity, "
-                                            "writing, translation, and general knowledge. "
-                                            "If the user asks to create a resume or LinkedIn profile, help create a "
-                                            "draft using the available information. "
-                                            "Keep masked values such as [PERSON], [EMAIL], [PHONE], [ADDRESS], "
-                                            "[AADHAAR], [CARD_NUMBER], [PASSWORD], and [USERNAME] unchanged. "
-                                            "Never try to recover hidden personal information. "
-                                            "Do not give unnecessary warnings or lectures. "
-                                            "Be clear, relevant, and concise."
-                                        ),
-                                         
-                                },
-                                {
-                                    "role": "user",
-                                    "content": result["protected_text"],
-                                },
-                            ],
-                            "stream": False,
+                with st.spinner("Getting AI response..."):
+                    result["ai_response"] = get_chat_reply([
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are a helpful general-purpose AI assistant. "
+                                "Answer the user's exact request directly. "
+                                "Keep masked values such as [PERSON], [EMAIL], "
+                                "[PHONE], [ADDRESS], [PASSWORD] unchanged. "
+                                "Never try to recover hidden personal information. "
+                                "Be clear, relevant, and concise."
+                            ),
                         },
-                        timeout=180,
-                    )
-
-                    response.raise_for_status()
-                    result["ai_response"] = response.json()[
-                        "message"
-                    ]["content"]
+                        {
+                            "role": "user",
+                            "content": result["protected_text"],
+                        },
+                    ])
                     result["ai_error"] = None
-
-            except requests.exceptions.ConnectionError:
-                result["ai_error"] = (
-                    "Cannot connect to Ollama. Check that Ollama "
-                    "is running on this computer."
-                )
-                result["ai_response"] = None
 
             except requests.exceptions.Timeout:
                 result["ai_error"] = (
@@ -770,18 +742,13 @@ with scanner_tab:
                 )
                 result["ai_response"] = None
 
-            except Exception:
-                result["ai_error"] = (
-                    "AI request failed. Check Ollama and try again."
-                )
+            except requests.exceptions.RequestException as e:
+                result["ai_error"] = f"AI request failed: {e}"
                 result["ai_response"] = None
 
-        if result["ai_response"]:
-            st.subheader("💬 AI Response")
-            st.write(result["ai_response"])
-
-        if result["ai_error"]:
-            st.error(result["ai_error"])
+            except Exception as e:
+                result["ai_error"] = f"AI error: {e}"
+                result["ai_response"] = None
 
 with dashboard_tab:
     st.subheader("Privacy overview")
