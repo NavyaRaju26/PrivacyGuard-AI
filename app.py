@@ -395,7 +395,7 @@ chat_tab, scanner_tab, dashboard_tab = st.tabs(
 
 with chat_tab:
     st.subheader("Your private chat")
-    st.markdown('<div class="pg-section-note">Messages are checked with the built-in pattern filter and masked before being sent to your local Ollama model. This is a prototype, so detection is not guaranteed.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="pg-section-note">Messages are checked with the built-in pattern filter and masked before being sent to your Gemini AI. This is a prototype, so detection is not guaranteed.</div>', unsafe_allow_html=True)
 
     if "chat_messages" not in st.session_state:
         st.session_state.chat_messages = []
