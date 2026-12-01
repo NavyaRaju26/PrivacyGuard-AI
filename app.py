@@ -366,7 +366,7 @@ footer { visibility: hidden !important; }
 </style>
 <div class="pg-navbar">
   <div class="pg-brand">🔐 PrivacyGuard AI</div>
-  <div class="pg-status">● LOCAL AI &nbsp; | &nbsp; GEMINI AI | Powered by Gemini</div>
+  <div class="pg-status">● GEMINI AI &nbsp; | &nbsp; Powered by Gemini</div>
 </div>
 """, unsafe_allow_html=True)
 
